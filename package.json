@@ -1,0 +1,27 @@
+{
+  "name": "smart-curriculum-attendance-app",
+  "version": "1.0.0",
+  "description": "Smart Curriculum Activity and Attendance Web Application for INT222",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-api.js"
+  },
+  "keywords": [
+    "attendance",
+    "curriculum",
+    "express",
+    "mongoose"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.12.2"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

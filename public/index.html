@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Curriculum Activity & Attendance App</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div class="logo-icon">📚</div>
+                <div>
+                    <h1>Smart Curriculum Activity & Attendance App</h1>
+                    <p class="subtitle">Centralized Academic & Attendance Management System</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator"></span>
+                <span id="system-status">System Online &bull; DB Connected</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="app-nav">
+        <div class="nav-container">
+            <button class="nav-btn active" data-tab="dashboard-tab">
+                <span class="icon">📊</span> Dashboard
+            </button>
+            <button class="nav-btn" data-tab="students-tab">
+                <span class="icon">🎓</span> Students
+            </button>
+            <button class="nav-btn" data-tab="attendance-tab">
+                <span class="icon">📝</span> Mark Attendance
+            </button>
+            <button class="nav-btn" data-tab="activities-tab">
+                <span class="icon">📅</span> Curriculum Activities
+            </button>
+            <button class="nav-btn" data-tab="reports-tab">
+                <span class="icon">📈</span> Attendance Reports
+            </button>
+        </div>
+    </nav>
+
+    <!-- Notification Toast Alert -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Main Content Area -->
+    <main class="main-container">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="dashboard-tab" class="tab-pane active">
+            <div class="section-header flex-between">
+                <div>
+                    <h2>System Overview & Live Metrics</h2>
+                    <p>Real-time academic records aggregated directly from MongoDB database.</p>
+                </div>
+                <!-- Quick Navigation Shortcuts -->
+                <div class="quick-actions">
+                    <button class="btn btn-primary btn-sm" onclick="switchTab('students-tab')">➕ Add Student</button>
+                    <button class="btn btn-green btn-sm" onclick="switchTab('attendance-tab')">📝 Mark Attendance</button>
+                    <button class="btn btn-purple btn-sm" onclick="switchTab('activities-tab')">📅 Log Activity</button>
+                </div>
+            </div>
+
+            <!-- Metric Cards Grid -->
+            <div class="stats-grid">
+                <div class="stat-card card-blue">
+                    <div class="stat-icon">🎓</div>
+                    <div class="stat-details">
+                        <span class="stat-label">Registered Students</span>
+                        <h3 id="dash-total-students">0</h3>
+                        <span class="stat-subtext">Active student profiles</span>
+                    </div>
+                </div>
+
+                <div class="stat-card card-green">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-details">
+                        <span class="stat-label">Attendance Records</span>
+                        <h3 id="dash-total-attendance">0</h3>
+                        <span class="stat-subtext">Total individual logs</span>
+                    </div>
+                </div>
+
+                <div class="stat-card card-purple">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-details">
+                        <span class="stat-label">Curriculum Activities</span>
+                        <h3 id="dash-total-activities">0</h3>
+                        <span class="stat-subtext">Sessions logged</span>
+                    </div>
+                </div>
+
+                <div class="stat-card card-amber">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-details">
+                        <span class="stat-label">Overall Class Attendance</span>
+                        <h3 id="dash-overall-percentage">0.00%</h3>
+                        <span class="stat-subtext">Class average ratio</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Summary & Visual Ratio -->
+            <div class="dashboard-analytics-grid">
+                <div class="content-box">
+                    <div class="box-header">
+                        <h3>Attendance Health Breakdown</h3>
+                    </div>
+                    <div class="dashboard-summary-box">
+                        <div class="summary-card">
+                            <h4>Conducted Classes</h4>
+                            <p id="dash-conducted-classes" class="summary-val">0</p>
+                            <small class="text-muted">Unique dates</small>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Total Present Logs</h4>
+                            <p id="dash-present-count" class="summary-val text-green">0</p>
+                            <small class="text-muted">Class attendances</small>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Total Absent Logs</h4>
+                            <p id="dash-absent-count" class="summary-val text-red">0</p>
+                            <small class="text-muted">Class absences</small>
+                        </div>
+                    </div>
+
+                    <!-- Visual Progress Ratio -->
+                    <div class="attendance-ratio-widget">
+                        <div class="ratio-labels flex-between">
+                            <span>Present: <strong id="ratio-present-pct" class="text-green">0%</strong></span>
+                            <span>Absent: <strong id="ratio-absent-pct" class="text-red">0%</strong></span>
+                        </div>
+                        <div class="ratio-track">
+                            <div id="ratio-fill-present" class="ratio-fill-green" style="width: 0%;"></div>
+                            <div id="ratio-fill-absent" class="ratio-fill-red" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities Widget -->
+                <div class="content-box">
+                    <div class="box-header flex-between">
+                        <h3>Recent Curriculum Sessions</h3>
+                        <button class="btn btn-secondary btn-sm" onclick="switchTab('activities-tab')">View All</button>
+                    </div>
+                    <div id="dash-recent-activities" class="recent-list">
+                        <p class="empty-state">No activities recorded yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: STUDENTS ==================== -->
+        <section id="students-tab" class="tab-pane">
+            <div class="section-header">
+                <h2>Student Management</h2>
+                <p>Register, view, search, update, or remove student profiles.</p>
+            </div>
+
+            <div class="grid-2-col">
+                <!-- Add Student Form -->
+                <div class="content-box">
+                    <div class="box-header">
+                        <h3>Add New Student</h3>
+                    </div>
+                    <form id="add-student-form" class="app-form">
+                        <div class="form-group">
+                            <label for="student-name">Full Name <span class="req">*</span></label>
+                            <input type="text" id="student-name" placeholder="e.g. Aman Kumar" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="student-roll">Roll Number <span class="req">*</span></label>
+                            <input type="text" id="student-roll" placeholder="e.g. CSE101" required>
+                            <small class="form-hint">Roll numbers must be unique across the class.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="student-class">Class / Section <span class="req">*</span></label>
+                            <input type="text" id="student-class" placeholder="e.g. B.Tech CSE - 6A" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span>➕ Register Student</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Students Table & Search -->
+                <div class="content-box">
+                    <div class="box-header flex-between">
+                        <h3>Registered Students (<span id="student-count-badge">0</span>)</h3>
+                        <div class="search-box">
+                            <input type="text" id="student-search-input" placeholder="🔍 Search name or roll...">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="students-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Class/Section</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table-body">
+                                <tr><td colspan="4" class="text-center">Loading students...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: ATTENDANCE ==================== -->
+        <section id="attendance-tab" class="tab-pane">
+            <div class="section-header flex-between">
+                <div>
+                    <h2>Attendance Management</h2>
+                    <p>Mark daily class attendance via Quick Sheet View or Single Record Form.</p>
+                </div>
+                <!-- Attendance Sub-View Switcher -->
+                <div class="mode-switch">
+                    <button class="mode-btn active" id="btn-mode-sheet" onclick="setAttendanceMode('sheet')">📋 Class Sheet View</button>
+                    <button class="mode-btn" id="btn-mode-single" onclick="setAttendanceMode('single')">👤 Individual Form</button>
+                </div>
+            </div>
+
+            <!-- MODE 1: CLASS SHEET VIEW (Bulk Marking) -->
+            <div id="attendance-sheet-view" class="content-box" style="margin-bottom: 2rem;">
+                <div class="box-header flex-between">
+                    <div>
+                        <h3>Daily Attendance Sheet</h3>
+                        <p class="subtitle" style="color: var(--text-muted); margin-top: 2px;">
+                            Select date and quickly mark attendance for the whole class at once.
+                        </p>
+                    </div>
+                    <div class="sheet-controls">
+                        <label for="sheet-date" style="font-weight: 600; font-size: 0.9rem;">Date:</label>
+                        <input type="date" id="sheet-date" style="max-width: 170px;">
+                        <button class="btn btn-secondary btn-sm" onclick="markAllSheet('Present')">✅ Mark All Present</button>
+                        <button class="btn btn-secondary btn-sm" onclick="markAllSheet('Absent')">❌ Mark All Absent</button>
+                        <button class="btn btn-primary btn-sm" id="btn-save-sheet" onclick="saveAttendanceSheet()">💾 Save Attendance Sheet</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="sheet-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th style="text-align: center;">Attendance Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sheet-table-body">
+                            <tr><td colspan="5" class="text-center">Loading attendance sheet...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MODE 2: INDIVIDUAL RECORD & HISTORY -->
+            <div id="attendance-individual-view" class="grid-2-col" style="display: none; margin-bottom: 2rem;">
+                <!-- Mark Individual Form -->
+                <div class="content-box">
+                    <div class="box-header">
+                        <h3>Mark Individual Student</h3>
+                    </div>
+                    <form id="mark-attendance-form" class="app-form">
+                        <div class="form-group">
+                            <label for="att-date">Attendance Date <span class="req">*</span></label>
+                            <input type="date" id="att-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="att-student">Select Student <span class="req">*</span></label>
+                            <select id="att-student" required>
+                                <option value="">-- Choose Student --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status <span class="req">*</span></label>
+                            <div class="radio-group">
+                                <label class="radio-card radio-present">
+                                    <input type="radio" name="att-status" value="Present" checked>
+                                    <span>✅ Present</span>
+                                </label>
+                                <label class="radio-card radio-absent">
+                                    <input type="radio" name="att-status" value="Absent">
+                                    <span>❌ Absent</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="att-remarks">Remarks (Optional)</label>
+                            <input type="text" id="att-remarks" placeholder="e.g. Regular, Medical Leave, etc.">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span>💾 Save Record</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="content-box">
+                    <div class="box-header">
+                        <h3>Quick Info</h3>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+                        💡 <strong>Tip:</strong> The system automatically prevents duplicate attendance for the same student on the same date.
+                        Use the <strong>Class Sheet View</strong> to record or edit attendance for the entire classroom in one click.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Attendance History Log (Always Available) -->
+            <div class="content-box">
+                <div class="box-header flex-between">
+                    <h3>Attendance History Log</h3>
+                    <div class="filter-group">
+                        <input type="date" id="att-filter-date" title="Filter by date">
+                        <button class="btn btn-secondary btn-sm" id="btn-clear-att-filter">Clear Filter</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table-body">
+                            <tr><td colspan="6" class="text-center">Loading attendance records...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: CURRICULUM ACTIVITIES ==================== -->
+        <section id="activities-tab" class="tab-pane">
+            <div class="section-header">
+                <h2>Curriculum Activity Management</h2>
+                <p>Log and organize academic sessions, lectures, lab exercises, seminars, and workshops.</p>
+            </div>
+
+            <div class="grid-2-col">
+                <!-- Add Activity Form -->
+                <div class="content-box">
+                    <div class="box-header">
+                        <h3>Log New Curriculum Activity</h3>
+                    </div>
+                    <form id="add-activity-form" class="app-form">
+                        <div class="form-group">
+                            <label for="act-title">Activity Title <span class="req">*</span></label>
+                            <input type="text" id="act-title" placeholder="e.g. Express.js Routing & Middleware" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="act-category">Activity Category <span class="req">*</span></label>
+                            <select id="act-category" required>
+                                <option value="Lecture">Lecture</option>
+                                <option value="Lab Session">Lab Session</option>
+                                <option value="Seminar">Seminar</option>
+                                <option value="Workshop">Workshop</option>
+                                <option value="Co-Curricular">Co-Curricular</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="act-date">Activity Date <span class="req">*</span></label>
+                            <input type="date" id="act-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="act-description">Description <span class="req">*</span></label>
+                            <textarea id="act-description" rows="3" placeholder="Brief outline of syllabus topics covered..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span>➕ Add Curriculum Activity</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Activities List / Table -->
+                <div class="content-box">
+                    <div class="box-header flex-between">
+                        <h3>Recorded Activities (<span id="activity-count-badge">0</span>)</h3>
+                        <!-- Category Filter Chips -->
+                        <div class="category-chips">
+                            <button class="chip active" onclick="filterActivitiesByCategory('All')">All</button>
+                            <button class="chip" onclick="filterActivitiesByCategory('Lecture')">Lecture</button>
+                            <button class="chip" onclick="filterActivitiesByCategory('Lab Session')">Lab</button>
+                            <button class="chip" onclick="filterActivitiesByCategory('Seminar')">Seminar</button>
+                            <button class="chip" onclick="filterActivitiesByCategory('Workshop')">Workshop</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="activities-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activities-table-body">
+                                <tr><td colspan="5" class="text-center">Loading curriculum activities...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: REPORTS ==================== -->
+        <section id="reports-tab" class="tab-pane">
+            <div class="section-header flex-between">
+                <div>
+                    <h2>Student Attendance Summary Reports</h2>
+                    <p>Formula: <strong>Attendance % = (Total Present / Total Conducted) &times; 100</strong></p>
+                </div>
+                <div class="report-actions-bar">
+                    <button class="btn btn-secondary btn-sm" onclick="exportReportsCSV()">📥 Export to CSV</button>
+                    <button class="btn btn-secondary btn-sm" onclick="printReport()">🖨️ Print Report</button>
+                    <button class="btn btn-primary btn-sm" onclick="loadReports()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <div class="content-box" id="printable-report-area">
+                <div class="box-header flex-between">
+                    <div>
+                        <h3>Official Student Attendance Sheet</h3>
+                        <p class="subtitle" style="color: var(--text-muted); font-size: 0.82rem;">INT222 Academic Session Report</p>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="report-search-input" placeholder="🔍 Search in reports...">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table" id="reports-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th style="text-align: center;">Conducted</th>
+                                <th style="text-align: center;">Present</th>
+                                <th style="text-align: center;">Absent</th>
+                                <th style="min-width: 160px;">Attendance %</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reports-table-body">
+                            <tr><td colspan="8" class="text-center">Loading report data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="report-legend flex-between">
+                    <div class="legend-items">
+                        <span class="legend-item"><span class="badge badge-success">Satisfactory</span> &ge; 75% Attendance (Eligible)</span>
+                        <span class="legend-item" style="margin-left: 1rem;"><span class="badge badge-danger">Low Attendance</span> &lt; 75% Attendance (Defaulter)</span>
+                    </div>
+                    <div class="text-muted" style="font-size: 0.8rem;">
+                        Real-time database aggregated report
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALS FOR EDITING ==================== -->
+    
+    <!-- Edit Student Modal -->
+    <div id="edit-student-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Student Information</h3>
+                <button class="modal-close" onclick="closeModal('edit-student-modal')">&times;</button>
+            </div>
+            <form id="edit-student-form" class="app-form">
+                <input type="hidden" id="edit-student-id">
+                <div class="form-group">
+                    <label for="edit-student-name">Full Name <span class="req">*</span></label>
+                    <input type="text" id="edit-student-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-student-roll">Roll Number <span class="req">*</span></label>
+                    <input type="text" id="edit-student-roll" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-student-class">Class / Section <span class="req">*</span></label>
+                    <input type="text" id="edit-student-class" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-student-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Attendance Modal -->
+    <div id="edit-attendance-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Attendance Status</h3>
+                <button class="modal-close" onclick="closeModal('edit-attendance-modal')">&times;</button>
+            </div>
+            <form id="edit-attendance-form" class="app-form">
+                <input type="hidden" id="edit-att-id">
+                <p id="edit-att-info" class="modal-info-text"></p>
+                <div class="form-group">
+                    <label>Status <span class="req">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-card radio-present">
+                            <input type="radio" name="edit-att-status" value="Present">
+                            <span>✅ Present</span>
+                        </label>
+                        <label class="radio-card radio-absent">
+                            <input type="radio" name="edit-att-status" value="Absent">
+                            <span>❌ Absent</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-att-remarks">Remarks</label>
+                    <input type="text" id="edit-att-remarks">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-attendance-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Activity Modal -->
+    <div id="edit-activity-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Curriculum Activity</h3>
+                <button class="modal-close" onclick="closeModal('edit-activity-modal')">&times;</button>
+            </div>
+            <form id="edit-activity-form" class="app-form">
+                <input type="hidden" id="edit-act-id">
+                <div class="form-group">
+                    <label for="edit-act-title">Title <span class="req">*</span></label>
+                    <input type="text" id="edit-act-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-act-category">Category <span class="req">*</span></label>
+                    <select id="edit-act-category" required>
+                        <option value="Lecture">Lecture</option>
+                        <option value="Lab Session">Lab Session</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Workshop">Workshop</option>
+                        <option value="Co-Curricular">Co-Curricular</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-act-date">Date <span class="req">*</span></label>
+                    <input type="date" id="edit-act-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-act-description">Description <span class="req">*</span></label>
+                    <textarea id="edit-act-description" rows="3" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-activity-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Activity</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>Smart Curriculum Activity & Attendance App &bull; Subject: INT222 – Advanced Web Development</p>
+    </footer>
+
+    <!-- Client-Side JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>
