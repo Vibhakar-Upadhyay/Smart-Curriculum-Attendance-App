@@ -1,17 +1,6 @@
-# Dependencies
 node_modules/
-
-# Environment variables / secrets
 .env
-.env.*
-!.env.example
-
-# Local MongoDB data
-/data/
-
-# Logs and OS/editor files
+data/
 *.log
-npm-debug.log*
 .DS_Store
 Thumbs.db
-.vscode/

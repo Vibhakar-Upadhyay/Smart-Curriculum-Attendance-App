@@ -12,12 +12,32 @@ const activitySchema = new mongoose.Schema({
     },
     category: {
         type: String,
-        enum: ['Lecture', 'Lab Session', 'Seminar', 'Workshop', 'Co-Curricular', 'Other'],
+        enum: ['Lecture', 'Lab Session', 'Seminar', 'Workshop', 'Assessment', 'Co-Curricular', 'Other'],
         default: 'Lecture'
     },
     date: {
         type: String, // 'YYYY-MM-DD'
         required: [true, 'Activity date is required']
+    },
+    classSection: {
+        type: String,
+        trim: true,
+        default: 'All Classes'
+    },
+    instructor: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+    duration: {
+        type: String,
+        trim: true,
+        default: '1 Hr'
+    },
+    status: {
+        type: String,
+        enum: ['Completed', 'Scheduled', 'Cancelled'],
+        default: 'Completed'
     },
     description: {
         type: String,

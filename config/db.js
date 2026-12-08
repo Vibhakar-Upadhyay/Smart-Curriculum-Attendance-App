@@ -1,25 +1,18 @@
 // config/db.js
-// MongoDB connection helper. The server starts only after this succeeds.
+// Unit IV Topic: Mongoose & MongoDB Connection
+// Unit I Topic: Local Modules (module.exports) & async/await
 
 const mongoose = require('mongoose');
 
+// Function to connect with MongoDB database asynchronously
 const connectDB = async () => {
-    const localMongoUri = 'mongodb://127.0.0.1:27017/curriculum_attendance_db';
-    const mongoUri = process.env.MONGODB_URI || (
-        process.env.NODE_ENV === 'production' ? '' : localMongoUri
-    );
-
-    if (!mongoUri) {
-        throw new Error('MONGODB_URI environment variable is required in production.');
-    }
-
     try {
-        const conn = await mongoose.connect(mongoUri);
+        const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/curriculum_attendance_db');
         console.log(`✅ MongoDB Connected Successfully: ${conn.connection.host}`);
-        return conn;
     } catch (error) {
         console.error(`❌ MongoDB Connection Error: ${error.message}`);
-        throw error;
+        // Agar database connect na ho, toh process terminate kar dete hain
+        process.exit(1);
     }
 };
 

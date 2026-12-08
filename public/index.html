@@ -3,510 +3,998 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Curriculum Activity & Attendance App</title>
+    <title>CampusPulse ERP — Smart Curriculum &amp; Attendance Portal</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <!-- Header Section -->
-    <header class="app-header">
-        <div class="header-content">
-            <div class="logo-area">
-                <div class="logo-icon">📚</div>
+    <!-- ==================== PORTAL AUTHENTICATION SCREEN ==================== -->
+    <div id="auth-screen" class="auth-screen hidden">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="crest-badge crest-lg" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                </div>
                 <div>
-                    <h1>Smart Curriculum Activity & Attendance App</h1>
-                    <p class="subtitle">Centralized Academic & Attendance Management System</p>
+                    <h1 id="auth-institute-name">Apex Institute of Technology &amp; Sciences</h1>
+                    <p id="auth-institute-sub">Department of Computer Science &amp; Engineering &bull; Academic Session 2026–27</p>
                 </div>
             </div>
-            <div class="header-status">
-                <span class="status-indicator"></span>
-                <span id="system-status">System Online &bull; DB Connected</span>
+
+            <div class="auth-divider"></div>
+
+            <!-- Role Switcher Tabs -->
+            <div class="role-login-tabs" role="tablist" aria-label="Select Login Role">
+                <button type="button" class="role-tab active" data-login-role="Admin">Admin</button>
+                <button type="button" class="role-tab" data-login-role="Faculty">Faculty</button>
+                <button type="button" class="role-tab" data-login-role="Student">Student</button>
             </div>
+
+            <div class="auth-heading">
+                <h2 id="auth-role-title">Administrator Portal</h2>
+                <p id="auth-role-desc">Full institutional control: manage students, attendance, reports, and system settings.</p>
+            </div>
+
+            <div id="auth-error-banner" class="alert-banner alert-error hidden"></div>
+
+            <form id="login-form" class="app-form">
+                <div class="form-group">
+                    <label for="login-username" id="login-username-label">Admin Username <span class="req">*</span></label>
+                    <input type="text" id="login-username" placeholder="e.g. admin" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password <span class="req">*</span></label>
+                    <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">
+                    <span>Sign In as Admin</span>
+                </button>
+            </form>
         </div>
-    </header>
+    </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="app-nav">
-        <div class="nav-container">
-            <button class="nav-btn active" data-tab="dashboard-tab">
-                <span class="icon">📊</span> Dashboard
-            </button>
-            <button class="nav-btn" data-tab="students-tab">
-                <span class="icon">🎓</span> Students
-            </button>
-            <button class="nav-btn" data-tab="attendance-tab">
-                <span class="icon">📝</span> Mark Attendance
-            </button>
-            <button class="nav-btn" data-tab="activities-tab">
-                <span class="icon">📅</span> Curriculum Activities
-            </button>
-            <button class="nav-btn" data-tab="reports-tab">
-                <span class="icon">📈</span> Attendance Reports
-            </button>
-        </div>
-    </nav>
+    <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+    <div id="app-shell" class="app-shell hidden">
 
-    <!-- Notification Toast Alert -->
-    <div id="toast-container" class="toast-container"></div>
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 
-    <!-- Main Content Area -->
-    <main class="main-container">
-
-        <!-- ==================== TAB 1: DASHBOARD ==================== -->
-        <section id="dashboard-tab" class="tab-pane active">
-            <div class="section-header flex-between">
-                <div>
-                    <h2>System Overview & Live Metrics</h2>
-                    <p>Real-time academic records aggregated directly from MongoDB database.</p>
+        <!-- Left Navigation Sidebar -->
+        <aside id="app-sidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <div class="crest-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
                 </div>
-                <!-- Quick Navigation Shortcuts -->
-                <div class="quick-actions">
-                    <button class="btn btn-primary btn-sm" onclick="switchTab('students-tab')">➕ Add Student</button>
-                    <button class="btn btn-green btn-sm" onclick="switchTab('attendance-tab')">📝 Mark Attendance</button>
-                    <button class="btn btn-purple btn-sm" onclick="switchTab('activities-tab')">📅 Log Activity</button>
+                <div class="brand-text">
+                    <div id="sidebar-institute-name" class="brand-title">Apex Institute</div>
+                    <div id="sidebar-session" class="brand-sub">Session 2026–27</div>
                 </div>
             </div>
 
-            <!-- Metric Cards Grid -->
-            <div class="stats-grid">
-                <div class="stat-card card-blue">
-                    <div class="stat-icon">🎓</div>
-                    <div class="stat-details">
-                        <span class="stat-label">Registered Students</span>
-                        <h3 id="dash-total-students">0</h3>
-                        <span class="stat-subtext">Active student profiles</span>
-                    </div>
-                </div>
+            <nav class="sidebar-nav" aria-label="Primary Navigation">
+                <!-- Admin & Faculty Navigation -->
+                <div class="nav-group-label" data-roles="Admin,Faculty">Overview</div>
+                <button class="nav-btn active" data-tab="dashboard-tab" data-roles="Admin,Faculty">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    <span>Dashboard</span>
+                </button>
 
-                <div class="stat-card card-green">
-                    <div class="stat-icon">📝</div>
-                    <div class="stat-details">
-                        <span class="stat-label">Attendance Records</span>
-                        <h3 id="dash-total-attendance">0</h3>
-                        <span class="stat-subtext">Total individual logs</span>
-                    </div>
-                </div>
+                <div class="nav-group-label" data-roles="Admin,Faculty">Academic Operations</div>
+                <button class="nav-btn" data-tab="students-tab" data-roles="Admin,Faculty">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Students Directory</span>
+                </button>
+                <button class="nav-btn" data-tab="attendance-tab" data-roles="Admin,Faculty">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span>Daily Attendance</span>
+                </button>
+                <button class="nav-btn" data-tab="activities-tab" data-roles="Admin,Faculty">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Curriculum Log</span>
+                </button>
 
-                <div class="stat-card card-purple">
-                    <div class="stat-icon">📅</div>
-                    <div class="stat-details">
-                        <span class="stat-label">Curriculum Activities</span>
-                        <h3 id="dash-total-activities">0</h3>
-                        <span class="stat-subtext">Sessions logged</span>
-                    </div>
-                </div>
+                <div class="nav-group-label" data-roles="Admin,Faculty">Analytics &amp; Compliance</div>
+                <button class="nav-btn" data-tab="reports-tab" data-roles="Admin,Faculty">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>Attendance Reports</span>
+                </button>
 
-                <div class="stat-card card-amber">
-                    <div class="stat-icon">📊</div>
-                    <div class="stat-details">
-                        <span class="stat-label">Overall Class Attendance</span>
-                        <h3 id="dash-overall-percentage">0.00%</h3>
-                        <span class="stat-subtext">Class average ratio</span>
+                <!-- Student Navigation (Strictly Classes & Attendance) -->
+                <div class="nav-group-label hidden" data-roles="Student">Student Portal</div>
+                <button class="nav-btn hidden" data-tab="student-attendance-tab" data-roles="Student">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span>My Attendance</span>
+                </button>
+                <button class="nav-btn hidden" data-tab="student-classes-tab" data-roles="Student">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>My Classes</span>
+                </button>
+
+                <div class="nav-group-label" data-roles="Admin,Faculty,Student">Administration</div>
+                <button class="nav-btn" data-tab="settings-tab" data-roles="Admin">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Institute Settings</span>
+                </button>
+                <button class="nav-btn hidden" data-tab="my-account-tab" data-roles="Faculty,Student">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>Account Security</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div id="sidebar-user-avatar" class="user-avatar">AA</div>
+                    <div class="user-meta">
+                        <div id="sidebar-user-name" class="user-name">Academic Admin</div>
+                        <div id="sidebar-user-role" class="user-role">Admin</div>
                     </div>
                 </div>
+                <button id="btn-logout" class="btn-icon-ghost hidden" title="Sign Out" aria-label="Sign Out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
             </div>
+        </aside>
 
-            <!-- Attendance Summary & Visual Ratio -->
-            <div class="dashboard-analytics-grid">
-                <div class="content-box">
-                    <div class="box-header">
-                        <h3>Attendance Health Breakdown</h3>
-                    </div>
-                    <div class="dashboard-summary-box">
-                        <div class="summary-card">
-                            <h4>Conducted Classes</h4>
-                            <p id="dash-conducted-classes" class="summary-val">0</p>
-                            <small class="text-muted">Unique dates</small>
-                        </div>
-                        <div class="summary-card">
-                            <h4>Total Present Logs</h4>
-                            <p id="dash-present-count" class="summary-val text-green">0</p>
-                            <small class="text-muted">Class attendances</small>
-                        </div>
-                        <div class="summary-card">
-                            <h4>Total Absent Logs</h4>
-                            <p id="dash-absent-count" class="summary-val text-red">0</p>
-                            <small class="text-muted">Class absences</small>
-                        </div>
-                    </div>
-
-                    <!-- Visual Progress Ratio -->
-                    <div class="attendance-ratio-widget">
-                        <div class="ratio-labels flex-between">
-                            <span>Present: <strong id="ratio-present-pct" class="text-green">0%</strong></span>
-                            <span>Absent: <strong id="ratio-absent-pct" class="text-red">0%</strong></span>
-                        </div>
-                        <div class="ratio-track">
-                            <div id="ratio-fill-present" class="ratio-fill-green" style="width: 0%;"></div>
-                            <div id="ratio-fill-absent" class="ratio-fill-red" style="width: 0%;"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Recent Activities Widget -->
-                <div class="content-box">
-                    <div class="box-header flex-between">
-                        <h3>Recent Curriculum Sessions</h3>
-                        <button class="btn btn-secondary btn-sm" onclick="switchTab('activities-tab')">View All</button>
-                    </div>
-                    <div id="dash-recent-activities" class="recent-list">
-                        <p class="empty-state">No activities recorded yet.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 2: STUDENTS ==================== -->
-        <section id="students-tab" class="tab-pane">
-            <div class="section-header">
-                <h2>Student Management</h2>
-                <p>Register, view, search, update, or remove student profiles.</p>
-            </div>
-
-            <div class="grid-2-col">
-                <!-- Add Student Form -->
-                <div class="content-box">
-                    <div class="box-header">
-                        <h3>Add New Student</h3>
-                    </div>
-                    <form id="add-student-form" class="app-form">
-                        <div class="form-group">
-                            <label for="student-name">Full Name <span class="req">*</span></label>
-                            <input type="text" id="student-name" placeholder="e.g. Aman Kumar" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="student-roll">Roll Number <span class="req">*</span></label>
-                            <input type="text" id="student-roll" placeholder="e.g. CSE101" required>
-                            <small class="form-hint">Roll numbers must be unique across the class.</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="student-class">Class / Section <span class="req">*</span></label>
-                            <input type="text" id="student-class" placeholder="e.g. B.Tech CSE - 6A" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary">
-                            <span>➕ Register Student</span>
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Students Table & Search -->
-                <div class="content-box">
-                    <div class="box-header flex-between">
-                        <h3>Registered Students (<span id="student-count-badge">0</span>)</h3>
-                        <div class="search-box">
-                            <input type="text" id="student-search-input" placeholder="🔍 Search name or roll...">
-                        </div>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table" id="students-table">
-                            <thead>
-                                <tr>
-                                    <th>Roll No</th>
-                                    <th>Student Name</th>
-                                    <th>Class/Section</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="students-table-body">
-                                <tr><td colspan="4" class="text-center">Loading students...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 3: ATTENDANCE ==================== -->
-        <section id="attendance-tab" class="tab-pane">
-            <div class="section-header flex-between">
-                <div>
-                    <h2>Attendance Management</h2>
-                    <p>Mark daily class attendance via Quick Sheet View or Single Record Form.</p>
-                </div>
-                <!-- Attendance Sub-View Switcher -->
-                <div class="mode-switch">
-                    <button class="mode-btn active" id="btn-mode-sheet" onclick="setAttendanceMode('sheet')">📋 Class Sheet View</button>
-                    <button class="mode-btn" id="btn-mode-single" onclick="setAttendanceMode('single')">👤 Individual Form</button>
-                </div>
-            </div>
-
-            <!-- MODE 1: CLASS SHEET VIEW (Bulk Marking) -->
-            <div id="attendance-sheet-view" class="content-box" style="margin-bottom: 2rem;">
-                <div class="box-header flex-between">
+        <!-- Right Main Workspace -->
+        <div class="workspace">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="btn-mobile-menu" class="mobile-menu-btn" aria-label="Open menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
                     <div>
-                        <h3>Daily Attendance Sheet</h3>
-                        <p class="subtitle" style="color: var(--text-muted); margin-top: 2px;">
-                            Select date and quickly mark attendance for the whole class at once.
-                        </p>
-                    </div>
-                    <div class="sheet-controls">
-                        <label for="sheet-date" style="font-weight: 600; font-size: 0.9rem;">Date:</label>
-                        <input type="date" id="sheet-date" style="max-width: 170px;">
-                        <button class="btn btn-secondary btn-sm" onclick="markAllSheet('Present')">✅ Mark All Present</button>
-                        <button class="btn btn-secondary btn-sm" onclick="markAllSheet('Absent')">❌ Mark All Absent</button>
-                        <button class="btn btn-primary btn-sm" id="btn-save-sheet" onclick="saveAttendanceSheet()">💾 Save Attendance Sheet</button>
+                        <h1 id="topbar-title" class="topbar-title">Academic Dashboard</h1>
+                        <p id="topbar-subtitle" class="topbar-sub">Department of Computer Science &amp; Engineering</p>
                     </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="data-table" id="sheet-table">
-                        <thead>
-                            <tr>
-                                <th>Roll No</th>
-                                <th>Student Name</th>
-                                <th>Class</th>
-                                <th style="text-align: center;">Attendance Status</th>
-                                <th>Remarks</th>
-                            </tr>
-                        </thead>
-                        <tbody id="sheet-table-body">
-                            <tr><td colspan="5" class="text-center">Loading attendance sheet...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
 
-            <!-- MODE 2: INDIVIDUAL RECORD & HISTORY -->
-            <div id="attendance-individual-view" class="grid-2-col" style="display: none; margin-bottom: 2rem;">
-                <!-- Mark Individual Form -->
-                <div class="content-box">
-                    <div class="box-header">
-                        <h3>Mark Individual Student</h3>
+                <div class="topbar-right">
+                    <div class="global-search-wrap" data-roles="Admin,Faculty">
+                        <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="global-student-search" placeholder="Quick lookup student or roll..." autocomplete="off" spellcheck="false">
+                        <div id="global-search-results" class="global-search-dropdown hidden"></div>
                     </div>
-                    <form id="mark-attendance-form" class="app-form">
-                        <div class="form-group">
-                            <label for="att-date">Attendance Date <span class="req">*</span></label>
-                            <input type="date" id="att-date" required>
+
+                    <button class="btn btn-primary btn-sm" data-roles="Admin,Faculty" onclick="switchTab('attendance-tab')">
+                        <span>Take Attendance</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Notification Toast Container -->
+            <div id="toast-container" class="toast-container"></div>
+
+            <!-- Main Content Area -->
+            <main class="main-container">
+
+                <!-- Default Password Security Warning Banner -->
+                <div id="default-pw-alert" class="alert-banner alert-warn hidden" style="margin-bottom: 1.25rem;">
+                    <span>Security notice: Default administrator password is still active. Update it in <strong>Institute Settings</strong> before real-life deployment.</span>
+                    <button class="btn btn-secondary btn-sm" onclick="switchTab('settings-tab')">Open Settings</button>
+                </div>
+
+                <!-- ==================== TAB 1: DASHBOARD ==================== -->
+                <section id="dashboard-tab" class="tab-pane active">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading">Institutional Overview</h2>
+                            <p class="page-desc" id="dash-date-banner">Real-time attendance and academic overview.</p>
                         </div>
-                        <div class="form-group">
-                            <label for="att-student">Select Student <span class="req">*</span></label>
-                            <select id="att-student" required>
-                                <option value="">-- Choose Student --</option>
-                            </select>
+                        <div class="quick-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="openAddStudentModal()">+ Add Student</button>
+                            <button class="btn btn-secondary btn-sm" onclick="openAddActivityModal()">+ Log Session</button>
+                            <button class="btn btn-secondary btn-sm" onclick="switchTab('reports-tab')">View Official Report</button>
                         </div>
-                        <div class="form-group">
-                            <label>Status <span class="req">*</span></label>
-                            <div class="radio-group">
-                                <label class="radio-card radio-present">
-                                    <input type="radio" name="att-status" value="Present" checked>
-                                    <span>✅ Present</span>
-                                </label>
-                                <label class="radio-card radio-absent">
-                                    <input type="radio" name="att-status" value="Absent">
-                                    <span>❌ Absent</span>
-                                </label>
+                    </div>
+
+                    <!-- KPI Metric Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <span class="stat-label">Registered Students</span>
+                                <span class="kpi-icon kpi-blue">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                </span>
+                            </div>
+                            <div class="stat-value" id="dash-total-students">0</div>
+                            <div class="stat-foot">Active &amp; enrolled profiles</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <span class="stat-label">Sessions Conducted</span>
+                                <span class="kpi-icon kpi-indigo">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </span>
+                            </div>
+                            <div class="stat-value" id="dash-conducted-classes">0</div>
+                            <div class="stat-foot"><span id="dash-total-attendance">0</span> total attendance logs &bull; <span id="dash-total-activities">0</span> curriculum sessions</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <span class="stat-label">Overall Attendance</span>
+                                <span class="kpi-icon kpi-green">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                </span>
+                            </div>
+                            <div class="stat-value" id="dash-overall-percentage">0.00%</div>
+                            <div class="ratio-mini-track" title="Present vs Absent Ratio">
+                                <div id="ratio-fill-present" class="ratio-fill-green" style="width: 0%;"></div>
+                                <div id="ratio-fill-absent" class="ratio-fill-red" style="width: 0%;"></div>
+                            </div>
+                            <div class="stat-foot">
+                                <span id="dash-present-count" class="text-green">0</span> Present &bull;
+                                <span id="dash-absent-count" class="text-red">0</span> Absent
+                                (<span id="ratio-present-pct">0%</span> / <span id="ratio-absent-pct">0%</span>)
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="att-remarks">Remarks (Optional)</label>
-                            <input type="text" id="att-remarks" placeholder="e.g. Regular, Medical Leave, etc.">
-                        </div>
-                        <button type="submit" class="btn btn-primary">
-                            <span>💾 Save Record</span>
-                        </button>
-                    </form>
-                </div>
 
-                <div class="content-box">
-                    <div class="box-header">
-                        <h3>Quick Info</h3>
-                    </div>
-                    <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
-                        💡 <strong>Tip:</strong> The system automatically prevents duplicate attendance for the same student on the same date.
-                        Use the <strong>Class Sheet View</strong> to record or edit attendance for the entire classroom in one click.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Attendance History Log (Always Available) -->
-            <div class="content-box">
-                <div class="box-header flex-between">
-                    <h3>Attendance History Log</h3>
-                    <div class="filter-group">
-                        <input type="date" id="att-filter-date" title="Filter by date">
-                        <button class="btn btn-secondary btn-sm" id="btn-clear-att-filter">Clear Filter</button>
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table class="data-table" id="attendance-table">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Roll No</th>
-                                <th>Name</th>
-                                <th>Status</th>
-                                <th>Remarks</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="attendance-table-body">
-                            <tr><td colspan="6" class="text-center">Loading attendance records...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 4: CURRICULUM ACTIVITIES ==================== -->
-        <section id="activities-tab" class="tab-pane">
-            <div class="section-header">
-                <h2>Curriculum Activity Management</h2>
-                <p>Log and organize academic sessions, lectures, lab exercises, seminars, and workshops.</p>
-            </div>
-
-            <div class="grid-2-col">
-                <!-- Add Activity Form -->
-                <div class="content-box">
-                    <div class="box-header">
-                        <h3>Log New Curriculum Activity</h3>
-                    </div>
-                    <form id="add-activity-form" class="app-form">
-                        <div class="form-group">
-                            <label for="act-title">Activity Title <span class="req">*</span></label>
-                            <input type="text" id="act-title" placeholder="e.g. Express.js Routing & Middleware" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="act-category">Activity Category <span class="req">*</span></label>
-                            <select id="act-category" required>
-                                <option value="Lecture">Lecture</option>
-                                <option value="Lab Session">Lab Session</option>
-                                <option value="Seminar">Seminar</option>
-                                <option value="Workshop">Workshop</option>
-                                <option value="Co-Curricular">Co-Curricular</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="act-date">Activity Date <span class="req">*</span></label>
-                            <input type="date" id="act-date" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="act-description">Description <span class="req">*</span></label>
-                            <textarea id="act-description" rows="3" placeholder="Brief outline of syllabus topics covered..." required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary">
-                            <span>➕ Add Curriculum Activity</span>
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Activities List / Table -->
-                <div class="content-box">
-                    <div class="box-header flex-between">
-                        <h3>Recorded Activities (<span id="activity-count-badge">0</span>)</h3>
-                        <!-- Category Filter Chips -->
-                        <div class="category-chips">
-                            <button class="chip active" onclick="filterActivitiesByCategory('All')">All</button>
-                            <button class="chip" onclick="filterActivitiesByCategory('Lecture')">Lecture</button>
-                            <button class="chip" onclick="filterActivitiesByCategory('Lab Session')">Lab</button>
-                            <button class="chip" onclick="filterActivitiesByCategory('Seminar')">Seminar</button>
-                            <button class="chip" onclick="filterActivitiesByCategory('Workshop')">Workshop</button>
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <span class="stat-label">Shortage Alerts</span>
+                                <span class="kpi-icon kpi-red">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </span>
+                            </div>
+                            <div class="stat-value text-red" id="dash-defaulter-count">0</div>
+                            <div class="stat-foot">Students below <strong id="dash-threshold-label">75%</strong> minimum threshold</div>
                         </div>
                     </div>
-                    <div class="table-responsive">
-                        <table class="data-table" id="activities-table">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Title</th>
-                                    <th>Category</th>
-                                    <th>Description</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="activities-table-body">
-                                <tr><td colspan="5" class="text-center">Loading curriculum activities...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
 
-        <!-- ==================== TAB 5: REPORTS ==================== -->
-        <section id="reports-tab" class="tab-pane">
-            <div class="section-header flex-between">
-                <div>
-                    <h2>Student Attendance Summary Reports</h2>
-                    <p>Formula: <strong>Attendance % = (Total Present / Total Conducted) &times; 100</strong></p>
-                </div>
-                <div class="report-actions-bar">
-                    <button class="btn btn-secondary btn-sm" onclick="exportReportsCSV()">📥 Export to CSV</button>
-                    <button class="btn btn-secondary btn-sm" onclick="printReport()">🖨️ Print Report</button>
-                    <button class="btn btn-primary btn-sm" onclick="loadReports()">🔄 Refresh</button>
-                </div>
-            </div>
+                    <!-- Analytics Charts Grid -->
+                    <div class="dashboard-analytics-grid">
+                        <div class="content-box">
+                            <div class="box-header flex-between">
+                                <div>
+                                    <h3>Daily Attendance Trend</h3>
+                                    <p class="box-sub">Percentage across last 14 recorded academic dates</p>
+                                </div>
+                            </div>
+                            <div id="dash-trend-chart" class="svg-chart-container">
+                                <p class="empty-state">Mark attendance to visualize daily trends.</p>
+                            </div>
+                        </div>
 
-            <div class="content-box" id="printable-report-area">
-                <div class="box-header flex-between">
-                    <div>
-                        <h3>Official Student Attendance Sheet</h3>
-                        <p class="subtitle" style="color: var(--text-muted); font-size: 0.82rem;">INT222 Academic Session Report</p>
+                        <div class="content-box">
+                            <div class="box-header flex-between">
+                                <div>
+                                    <h3>Class / Section Performance</h3>
+                                    <p class="box-sub">Attendance comparison across batches</p>
+                                </div>
+                            </div>
+                            <div id="dash-class-breakdown" class="class-breakdown-list">
+                                <p class="empty-state">No class data available yet.</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="search-box">
-                        <input type="text" id="report-search-input" placeholder="🔍 Search in reports...">
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table class="data-table" id="reports-table">
-                        <thead>
-                            <tr>
-                                <th>Roll No</th>
-                                <th>Student Name</th>
-                                <th>Class</th>
-                                <th style="text-align: center;">Conducted</th>
-                                <th style="text-align: center;">Present</th>
-                                <th style="text-align: center;">Absent</th>
-                                <th style="min-width: 160px;">Attendance %</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="reports-table-body">
-                            <tr><td colspan="8" class="text-center">Loading report data...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="report-legend flex-between">
-                    <div class="legend-items">
-                        <span class="legend-item"><span class="badge badge-success">Satisfactory</span> &ge; 75% Attendance (Eligible)</span>
-                        <span class="legend-item" style="margin-left: 1rem;"><span class="badge badge-danger">Low Attendance</span> &lt; 75% Attendance (Defaulter)</span>
-                    </div>
-                    <div class="text-muted" style="font-size: 0.8rem;">
-                        Real-time database aggregated report
-                    </div>
-                </div>
-            </div>
-        </section>
 
-    </main>
+                    <!-- Operational Watchlist & Recent Activities -->
+                    <div class="dashboard-analytics-grid" style="margin-top: 1.5rem;">
+                        <div class="content-box">
+                            <div class="box-header flex-between">
+                                <div>
+                                    <h3>Attendance Shortage Watchlist</h3>
+                                    <p class="box-sub">Active students requiring academic follow-up</p>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" onclick="viewLowAttendanceReports()">Full List</button>
+                            </div>
+                            <div id="dash-defaulters-list" class="recent-list">
+                                <p class="empty-state">All students meet the attendance threshold.</p>
+                            </div>
+                        </div>
 
-    <!-- ==================== MODALS FOR EDITING ==================== -->
-    
-    <!-- Edit Student Modal -->
-    <div id="edit-student-modal" class="modal">
+                        <div class="content-box">
+                            <div class="box-header flex-between">
+                                <div>
+                                    <h3>Recent Curriculum Sessions</h3>
+                                    <p class="box-sub">Latest logged lectures, labs, and seminars</p>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" onclick="switchTab('activities-tab')">View All</button>
+                            </div>
+                            <div id="dash-recent-activities" class="recent-list">
+                                <p class="empty-state">No activities recorded yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 2: STUDENTS DIRECTORY ==================== -->
+                <section id="students-tab" class="tab-pane">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading">Students Directory (<span id="student-count-badge">0</span>)</h2>
+                            <p class="page-desc">Manage student profiles, guardian contacts, batch assignments, and bulk CSV rosters.</p>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="exportStudentsCSV()">Export CSV</button>
+                            <button class="btn btn-secondary btn-sm" data-roles="Admin" onclick="openModal('bulk-import-modal')">Bulk Import CSV</button>
+                            <button class="btn btn-primary btn-sm" onclick="openAddStudentModal()">+ Add Student</button>
+                        </div>
+                    </div>
+
+                    <div class="content-box">
+                        <div class="toolbar-row">
+                            <div class="search-box">
+                                <input type="text" id="student-search-input" placeholder="Search by name, roll no, or class...">
+                            </div>
+                            <div class="filter-group">
+                                <select id="student-class-filter" aria-label="Filter by Class">
+                                    <option value="All">All Classes / Sections</option>
+                                </select>
+                                <select id="student-status-filter" aria-label="Filter by Status">
+                                    <option value="All">All Statuses</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table" id="students-table">
+                                <thead>
+                                    <tr>
+                                        <th>Roll No</th>
+                                        <th>Student Name</th>
+                                        <th>Class / Section</th>
+                                        <th>Contact</th>
+                                        <th>Guardian Phone</th>
+                                        <th>Status</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <tr><td colspan="7" class="empty-state">Loading students...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 3: DAILY ATTENDANCE ==================== -->
+                <section id="attendance-tab" class="tab-pane">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading">Attendance Register</h2>
+                            <p class="page-desc">Mark daily class attendance by batch or manage individual student attendance logs.</p>
+                        </div>
+                        <div class="mode-switch">
+                            <button class="mode-btn active" id="btn-mode-sheet" onclick="setAttendanceMode('sheet')">Class Sheet View</button>
+                            <button class="mode-btn" id="btn-mode-single" onclick="setAttendanceMode('single')">Individual Entry</button>
+                        </div>
+                    </div>
+
+                    <!-- MODE 1: CLASS SHEET VIEW -->
+                    <div id="attendance-sheet-view" class="content-box" style="margin-bottom: 1.5rem;">
+                        <div class="box-header flex-between">
+                            <div>
+                                <h3>Daily Classroom Roll-Call Sheet</h3>
+                                <p class="box-sub">
+                                    <span id="sheet-live-stats" class="text-muted">Select a date and class to mark attendance.</span>
+                                </p>
+                            </div>
+                            <div class="sheet-controls">
+                                <input type="date" id="sheet-date" style="width: 155px;" title="Attendance Date">
+                                <select id="sheet-class-filter" style="width: 175px;" aria-label="Filter sheet by class">
+                                    <option value="All">All Classes</option>
+                                </select>
+                                <button class="btn btn-secondary btn-sm" onclick="markAllSheet('Present')">Mark All Present</button>
+                                <button class="btn btn-secondary btn-sm" onclick="markAllSheet('Absent')">Mark All Absent</button>
+                                <button class="btn btn-primary btn-sm" id="btn-save-sheet" onclick="saveAttendanceSheet()">Save Sheet</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table" id="sheet-table">
+                                <thead>
+                                    <tr>
+                                        <th>Roll No</th>
+                                        <th>Student Name</th>
+                                        <th>Class / Section</th>
+                                        <th style="text-align: center;">Attendance Status</th>
+                                        <th>Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sheet-table-body">
+                                    <tr><td colspan="5" class="empty-state">Loading attendance sheet...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- MODE 2: INDIVIDUAL RECORD -->
+                    <div id="attendance-individual-view" class="grid-2-col" style="display: none; margin-bottom: 1.5rem;">
+                        <div class="content-box">
+                            <div class="box-header">
+                                <h3>Mark Individual Student</h3>
+                                <p class="box-sub">Duplicate entries for the same student on the same date are blocked automatically.</p>
+                            </div>
+                            <form id="mark-attendance-form" class="app-form">
+                                <div class="form-group">
+                                    <label for="att-date">Attendance Date <span class="req">*</span></label>
+                                    <input type="date" id="att-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="att-student">Select Student <span class="req">*</span></label>
+                                    <select id="att-student" required>
+                                        <option value="">-- Choose Student --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Status <span class="req">*</span></label>
+                                    <div class="radio-group">
+                                        <label class="radio-card radio-present">
+                                            <input type="radio" name="att-status" value="Present" checked>
+                                            <span>Present</span>
+                                        </label>
+                                        <label class="radio-card radio-absent">
+                                            <input type="radio" name="att-status" value="Absent">
+                                            <span>Absent</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="att-remarks">Remarks (Optional)</label>
+                                    <input type="text" id="att-remarks" placeholder="e.g. Medical leave, Late arrival">
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <span>Save Attendance Record</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="content-box">
+                            <div class="box-header">
+                                <h3>Roll-Call Policy &amp; Tips</h3>
+                            </div>
+                            <ul class="info-list">
+                                <li><strong>Duplicate Protection:</strong> Duplicate attendance for the same student on the same date is automatically prevented.</li>
+                                <li><strong>Batch Roll-Call:</strong> Switch to <strong>Class Sheet View</strong> to filter by section and mark an entire classroom in seconds.</li>
+                                <li><strong>Corrections:</strong> Any recorded entry in the History Log below can be updated or deleted with instant report recalculation.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- ATTENDANCE HISTORY LOG -->
+                    <div class="content-box">
+                        <div class="box-header flex-between">
+                            <div>
+                                <h3>Attendance History Log (<span id="att-log-count">0</span>)</h3>
+                                <p class="box-sub">Audit trail of all recorded classroom attendance entries</p>
+                            </div>
+                            <div class="filter-group">
+                                <input type="date" id="att-filter-date" title="Filter by date">
+                                <select id="att-filter-class" aria-label="Filter log by class">
+                                    <option value="All">All Classes</option>
+                                </select>
+                                <select id="att-filter-status" aria-label="Filter log by status">
+                                    <option value="All">All Statuses</option>
+                                    <option value="Present">Present</option>
+                                    <option value="Absent">Absent</option>
+                                </select>
+                                <button class="btn btn-secondary btn-sm" id="btn-clear-att-filter">Reset</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table" id="attendance-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Roll No</th>
+                                        <th>Student Name</th>
+                                        <th>Class</th>
+                                        <th>Status</th>
+                                        <th>Remarks</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-table-body">
+                                    <tr><td colspan="7" class="empty-state">Loading attendance records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 4: CURRICULUM ACTIVITIES ==================== -->
+                <section id="activities-tab" class="tab-pane">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading">Curriculum &amp; Academic Log (<span id="activity-count-badge">0</span>)</h2>
+                            <p class="page-desc">Track lectures, lab sessions, seminars, workshops, and syllabus progress across batches.</p>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openAddActivityModal()">+ Log Curriculum Activity</button>
+                        </div>
+                    </div>
+
+                    <div class="content-box">
+                        <div class="toolbar-row">
+                            <div class="category-chips">
+                                <button class="chip active" data-cat="All" onclick="filterActivitiesByCategory('All')">All</button>
+                                <button class="chip" data-cat="Lecture" onclick="filterActivitiesByCategory('Lecture')">Lecture</button>
+                                <button class="chip" data-cat="Lab Session" onclick="filterActivitiesByCategory('Lab Session')">Lab Session</button>
+                                <button class="chip" data-cat="Seminar" onclick="filterActivitiesByCategory('Seminar')">Seminar</button>
+                                <button class="chip" data-cat="Workshop" onclick="filterActivitiesByCategory('Workshop')">Workshop</button>
+                                <button class="chip" data-cat="Assessment" onclick="filterActivitiesByCategory('Assessment')">Assessment</button>
+                            </div>
+                            <div class="filter-group">
+                                <select id="act-status-filter" aria-label="Filter activities by status">
+                                    <option value="All">All Statuses</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Scheduled">Scheduled</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table" id="activities-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Session Title &amp; Syllabus Notes</th>
+                                        <th>Category</th>
+                                        <th>Class / Batch</th>
+                                        <th>Instructor &amp; Duration</th>
+                                        <th>Status</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activities-table-body">
+                                    <tr><td colspan="7" class="empty-state">Loading curriculum activities...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 5: ATTENDANCE REPORTS ==================== -->
+                <section id="reports-tab" class="tab-pane">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading">Attendance Compliance Reports</h2>
+                            <p class="page-desc">Student-wise attendance compliance summary &bull; Minimum policy threshold: <strong id="report-threshold-text">75%</strong></p>
+                        </div>
+                        <div class="report-actions-bar">
+                            <button class="btn btn-secondary btn-sm" onclick="exportReportsCSV()">Export CSV</button>
+                            <button class="btn btn-secondary btn-sm" onclick="printReport()">Print Official Sheet</button>
+                            <button class="btn btn-primary btn-sm" onclick="loadReports()">Refresh</button>
+                        </div>
+                    </div>
+
+                    <div class="content-box" id="printable-report-area">
+                        <!-- Official Print Header (Visible only when printing) -->
+                        <div class="print-only-header">
+                            <h2 id="print-institute-name">Apex Institute of Technology &amp; Sciences</h2>
+                            <p id="print-department-name">Department of Computer Science &amp; Engineering</p>
+                            <div class="print-meta-row">
+                                <span id="print-session-label">Academic Session: 2026–27</span>
+                                <span id="print-generated-date">Generated: --</span>
+                            </div>
+                            <h3 class="print-doc-title">OFFICIAL STUDENT ATTENDANCE SUMMARY REGISTER</h3>
+                        </div>
+
+                        <!-- Filter Toolbar -->
+                        <div class="toolbar-row no-print">
+                            <div class="search-box">
+                                <input type="text" id="report-search-input" placeholder="Search roll no, name, or class...">
+                            </div>
+                            <div class="filter-group">
+                                <select id="report-class-filter" aria-label="Filter report by class">
+                                    <option value="All">All Classes</option>
+                                </select>
+                                <select id="report-eligibility-filter" aria-label="Filter report by eligibility">
+                                    <option value="All">All Eligibility</option>
+                                    <option value="satisfactory">Eligible (&ge; Threshold)</option>
+                                    <option value="low">Shortage (&lt; Threshold)</option>
+                                </select>
+                                <select id="report-sort-select" aria-label="Sort report">
+                                    <option value="roll">Sort: Roll No</option>
+                                    <option value="pct-asc">Sort: Lowest % First</option>
+                                    <option value="pct-desc">Sort: Highest % First</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Report Summary Strip -->
+                        <div class="report-summary-strip" id="report-summary-strip">
+                            <span>Showing: <strong id="rep-count">0</strong> students</span>
+                            <span>Eligible: <strong id="rep-eligible" class="text-green">0</strong></span>
+                            <span>Below Threshold: <strong id="rep-shortage" class="text-red">0</strong></span>
+                            <span>Filtered Average: <strong id="rep-avg">0.00%</strong></span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table" id="reports-table">
+                                <thead>
+                                    <tr>
+                                        <th>Roll No</th>
+                                        <th>Student Name</th>
+                                        <th>Class / Section</th>
+                                        <th style="text-align: center;">Conducted</th>
+                                        <th style="text-align: center;">Present</th>
+                                        <th style="text-align: center;">Absent</th>
+                                        <th style="min-width: 170px;">Attendance %</th>
+                                        <th>Eligibility Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-table-body">
+                                    <tr><td colspan="8" class="empty-state">Loading report data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="report-legend flex-between">
+                            <div class="legend-items">
+                                <span class="legend-item"><span class="badge badge-success">Satisfactory</span> Meets minimum threshold</span>
+                                <span class="legend-item"><span class="badge badge-danger">Shortage</span> Below minimum threshold</span>
+                            </div>
+                            <div class="text-muted" style="font-size: 0.8rem;">
+                                Click any student row to inspect attendance timeline
+                            </div>
+                        </div>
+
+                        <!-- Official Print Signatures (Visible only when printing) -->
+                        <div class="print-only-footer">
+                            <div class="sig-block">
+                                <div class="sig-line"></div>
+                                <span>Faculty Coordinator</span>
+                            </div>
+                            <div class="sig-block">
+                                <div class="sig-line"></div>
+                                <span id="print-signatory-title">Head of Department</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 6: INSTITUTE SETTINGS ==================== -->
+                <section id="settings-tab" class="tab-pane">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading">Institute Configuration &amp; Administration</h2>
+                            <p class="page-desc">Customize branding, attendance eligibility policy, portal security, and database backups.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-grid">
+                        <!-- Institute Profile Card -->
+                        <div class="content-box">
+                            <div class="box-header">
+                                <h3>Institute Profile &amp; Academic Policy</h3>
+                                <p class="box-sub">Changes reflect immediately in the portal header and official A4 printouts.</p>
+                            </div>
+                            <form id="settings-form" class="app-form">
+                                <div class="form-group">
+                                    <label for="set-institute-name">Institute / College Name <span class="req">*</span></label>
+                                    <input type="text" id="set-institute-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="set-department-name">Department / Program <span class="req">*</span></label>
+                                    <input type="text" id="set-department-name" required>
+                                </div>
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="set-academic-session">Academic Session <span class="req">*</span></label>
+                                        <input type="text" id="set-academic-session" placeholder="e.g. 2026–27" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-threshold">Min. Attendance % <span class="req">*</span></label>
+                                        <input type="number" id="set-threshold" min="1" max="100" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="set-signatory">Official Print Signatory Title</label>
+                                    <input type="text" id="set-signatory" placeholder="e.g. Head of Department / Principal">
+                                </div>
+                                <label class="toggle-row">
+                                    <input type="checkbox" id="set-require-auth">
+                                    <div>
+                                        <strong>Require Faculty Sign-In</strong>
+                                        <small>Protect student &amp; attendance records behind portal login (recommended for real-life deployment).</small>
+                                    </div>
+                                </label>
+                                <button type="submit" class="btn btn-primary">Save Institute Settings</button>
+                            </form>
+                        </div>
+
+                        <!-- Password & Accounts Card -->
+                        <div class="content-box">
+                            <div class="box-header">
+                                <h3>Account Security &amp; Faculty Access</h3>
+                                <p class="box-sub">Update your password or manage additional faculty accounts.</p>
+                            </div>
+
+                            <form id="change-password-form" class="app-form" style="margin-bottom: 1.5rem;">
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label for="pw-current">Current Password</label>
+                                        <input type="password" id="pw-current" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="pw-new">New Password (min 6)</label>
+                                        <input type="password" id="pw-new" minlength="6" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-secondary btn-sm">Update My Password</button>
+                            </form>
+
+                            <div id="admin-users-panel">
+                                <div class="sub-divider"></div>
+                                <div class="flex-between" style="margin-bottom: 0.75rem;">
+                                    <h4 style="font-size: 0.95rem;">Faculty &amp; Admin Accounts</h4>
+                                    <button class="btn btn-secondary btn-sm" onclick="openModal('add-user-modal')">+ Add Faculty</button>
+                                </div>
+                                <div id="users-list" class="recent-list">
+                                    <p class="empty-state">Loading accounts...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Management Card -->
+                        <div class="content-box settings-full-span">
+                            <div class="box-header">
+                                <h3>Data Backup &amp; Academic Rollout</h3>
+                                <p class="box-sub">Export system snapshots or prepare the portal for a new academic session.</p>
+                            </div>
+                            <div class="data-ops-grid">
+                                <div class="data-op-item">
+                                    <div>
+                                        <strong>System Data Backup (JSON)</strong>
+                                        <p>Download a complete snapshot of all students, attendance records, activities, and settings.</p>
+                                    </div>
+                                    <button class="btn btn-secondary btn-sm" onclick="downloadBackupJSON()">Download Backup</button>
+                                </div>
+                                <div class="data-op-item data-op-danger">
+                                    <div>
+                                        <strong>Academic Year Data Reset</strong>
+                                        <p>Permanently clear all students, attendance logs, and curriculum activities for a new session.</p>
+                                    </div>
+                                    <button class="btn btn-danger btn-sm" onclick="openModal('reset-data-modal')">Reset All Data</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== STUDENT PORTAL: MY ATTENDANCE ==================== -->
+                <section id="student-attendance-tab" class="tab-pane">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading" id="sp-welcome-heading">My Attendance Overview</h2>
+                            <p class="page-desc" id="sp-student-meta">Roll No &bull; Class / Section</p>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="switchTab('student-classes-tab')">View My Classes</button>
+                            <button class="btn btn-primary btn-sm" onclick="loadStudentPortal()">Refresh</button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-top"><span class="stat-label">Classes Conducted</span></div>
+                            <div class="stat-value" id="sp-conducted">0</div>
+                            <div class="stat-foot">Total sessions recorded</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-top"><span class="stat-label">Classes Present</span></div>
+                            <div class="stat-value text-green" id="sp-present">0</div>
+                            <div class="stat-foot">Sessions attended</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-top"><span class="stat-label">Classes Absent</span></div>
+                            <div class="stat-value text-red" id="sp-absent">0</div>
+                            <div class="stat-foot">Sessions missed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-top"><span class="stat-label">My Attendance %</span></div>
+                            <div class="stat-value" id="sp-percentage">0.00%</div>
+                            <div class="stat-foot" id="sp-eligibility-badge">Minimum policy: 75%</div>
+                        </div>
+                    </div>
+
+                    <div class="content-box">
+                        <div class="box-header flex-between">
+                            <div>
+                                <h3>My Date-Wise Attendance Register</h3>
+                                <p class="box-sub">Read-only verified attendance log for your profile</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Faculty Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sp-attendance-body">
+                                    <tr><td colspan="3" class="empty-state">Loading attendance records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== STUDENT PORTAL: MY CLASSES ==================== -->
+                <section id="student-classes-tab" class="tab-pane">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading">My Classes &amp; Curriculum Schedule</h2>
+                            <p class="page-desc" id="sp-classes-subtitle">Lectures, lab sessions, workshops, and assessments for your batch</p>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary btn-sm" onclick="loadStudentPortal()">Refresh</button>
+                        </div>
+                    </div>
+
+                    <div class="content-box">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Class / Session Topic</th>
+                                        <th>Category</th>
+                                        <th>Batch</th>
+                                        <th>Instructor &amp; Duration</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sp-classes-body">
+                                    <tr><td colspan="6" class="empty-state">Loading your classes...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== SHARED ACCOUNT SECURITY TAB (FACULTY & STUDENT) ==================== -->
+                <section id="my-account-tab" class="tab-pane">
+                    <div class="page-header-row">
+                        <div>
+                            <h2 class="page-heading">Account Security</h2>
+                            <p class="page-desc">Update your portal password to keep your academic account secure.</p>
+                        </div>
+                    </div>
+
+                    <div class="content-box" style="max-width: 520px;">
+                        <div class="box-header">
+                            <h3>Change My Password</h3>
+                            <p class="box-sub" id="my-account-meta">Signed in account</p>
+                        </div>
+                        <form id="self-password-form" class="app-form">
+                            <div class="form-group">
+                                <label for="self-pw-current">Current Password <span class="req">*</span></label>
+                                <input type="password" id="self-pw-current" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="self-pw-new">New Password (min 6 characters) <span class="req">*</span></label>
+                                <input type="password" id="self-pw-new" minlength="6" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Update Password</button>
+                        </form>
+                    </div>
+                </section>
+
+            </main>
+
+            <footer class="app-footer">
+                <span id="footer-institute-text">Apex Institute of Technology &amp; Sciences</span> &bull; Smart Curriculum &amp; Attendance Management Portal
+            </footer>
+        </div>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Add / Edit Student Modal -->
+    <div id="student-form-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Edit Student Information</h3>
-                <button class="modal-close" onclick="closeModal('edit-student-modal')">&times;</button>
+                <h3 id="student-modal-title">Register New Student</h3>
+                <button class="modal-close" onclick="closeModal('student-form-modal')">&times;</button>
             </div>
-            <form id="edit-student-form" class="app-form">
-                <input type="hidden" id="edit-student-id">
-                <div class="form-group">
-                    <label for="edit-student-name">Full Name <span class="req">*</span></label>
-                    <input type="text" id="edit-student-name" required>
+            <form id="student-modal-form" class="app-form">
+                <input type="hidden" id="st-form-id">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="st-form-roll">Roll Number <span class="req">*</span></label>
+                        <input type="text" id="st-form-roll" placeholder="e.g. CSE2601" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="st-form-class">Class / Section <span class="req">*</span></label>
+                        <input type="text" id="st-form-class" placeholder="e.g. B.Tech CSE - 6A" required>
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label for="edit-student-roll">Roll Number <span class="req">*</span></label>
-                    <input type="text" id="edit-student-roll" required>
+                    <label for="st-form-name">Full Name <span class="req">*</span></label>
+                    <input type="text" id="st-form-name" placeholder="e.g. Aarav Sharma" required>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="st-form-email">Email Address</label>
+                        <input type="email" id="st-form-email" placeholder="student@institute.edu">
+                    </div>
+                    <div class="form-group">
+                        <label for="st-form-status">Enrollment Status</label>
+                        <select id="st-form-status">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="st-form-phone">Student Phone</label>
+                        <input type="text" id="st-form-phone" placeholder="10-digit mobile">
+                    </div>
+                    <div class="form-group">
+                        <label for="st-form-guardian">Guardian Phone</label>
+                        <input type="text" id="st-form-guardian" placeholder="Parent / Guardian contact">
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label for="edit-student-class">Class / Section <span class="req">*</span></label>
-                    <input type="text" id="edit-student-class" required>
+                    <label for="st-form-password">Student Portal Password <span class="text-muted">(Optional)</span></label>
+                    <input type="password" id="st-form-password" minlength="4" placeholder="Leave blank to keep/default to Roll Number">
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-student-modal')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Update Student</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('student-form-modal')">Cancel</button>
+                    <button type="submit" id="st-form-submit" class="btn btn-primary">Save Student</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Bulk CSV Import Modal -->
+    <div id="bulk-import-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>Bulk Import Student Roster (CSV)</h3>
+                <button class="modal-close" onclick="closeModal('bulk-import-modal')">&times;</button>
+            </div>
+            <div class="app-form">
+                <p class="box-sub">Upload a <code>.csv</code> file or paste rows below. Required columns: <code>rollNo, name, classSection</code> (optional: <code>email, phone, guardianPhone</code>).</p>
+                <div class="flex-between">
+                    <input type="file" id="csv-file-input" accept=".csv,text/csv">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="downloadCSVTemplate()">Download Template CSV</button>
+                </div>
+                <div class="form-group">
+                    <label for="csv-paste-area">CSV Data Preview / Paste</label>
+                    <textarea id="csv-paste-area" rows="7" placeholder="rollNo,name,classSection,email,phone,guardianPhone&#10;CSE2610,Diya Kapoor,B.Tech CSE - 6A,diya@institute.edu,9876543210,9811122334"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('bulk-import-modal')">Cancel</button>
+                    <button type="button" id="btn-run-bulk-import" class="btn btn-primary" onclick="runBulkStudentImport()">Import Students</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Profile & Attendance Timeline Modal -->
+    <div id="student-profile-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h3 id="prof-name">Student Profile</h3>
+                    <p id="prof-subtitle" class="box-sub">--</p>
+                </div>
+                <button class="modal-close" onclick="closeModal('student-profile-modal')">&times;</button>
+            </div>
+            <div id="prof-body" class="profile-modal-body">
+                <p class="empty-state">Loading profile...</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('student-profile-modal')">Close</button>
+            </div>
         </div>
     </div>
 
@@ -514,7 +1002,7 @@
     <div id="edit-attendance-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Update Attendance Status</h3>
+                <h3>Update Attendance Record</h3>
                 <button class="modal-close" onclick="closeModal('edit-attendance-modal')">&times;</button>
             </div>
             <form id="edit-attendance-form" class="app-form">
@@ -525,17 +1013,17 @@
                     <div class="radio-group">
                         <label class="radio-card radio-present">
                             <input type="radio" name="edit-att-status" value="Present">
-                            <span>✅ Present</span>
+                            <span>Present</span>
                         </label>
                         <label class="radio-card radio-absent">
                             <input type="radio" name="edit-att-status" value="Absent">
-                            <span>❌ Absent</span>
+                            <span>Absent</span>
                         </label>
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="edit-att-remarks">Remarks</label>
-                    <input type="text" id="edit-att-remarks">
+                    <input type="text" id="edit-att-remarks" placeholder="Optional note...">
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('edit-attendance-modal')">Cancel</button>
@@ -545,50 +1033,153 @@
         </div>
     </div>
 
-    <!-- Edit Activity Modal -->
-    <div id="edit-activity-modal" class="modal">
+    <!-- Add / Edit Curriculum Activity Modal -->
+    <div id="activity-form-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Edit Curriculum Activity</h3>
-                <button class="modal-close" onclick="closeModal('edit-activity-modal')">&times;</button>
+                <h3 id="act-modal-title">Log Curriculum Activity</h3>
+                <button class="modal-close" onclick="closeModal('activity-form-modal')">&times;</button>
             </div>
-            <form id="edit-activity-form" class="app-form">
-                <input type="hidden" id="edit-act-id">
+            <form id="activity-modal-form" class="app-form">
+                <input type="hidden" id="act-form-id">
                 <div class="form-group">
-                    <label for="edit-act-title">Title <span class="req">*</span></label>
-                    <input type="text" id="edit-act-title" required>
+                    <label for="act-form-title">Session Title <span class="req">*</span></label>
+                    <input type="text" id="act-form-title" placeholder="e.g. Express.js Routing &amp; Middleware" required>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="act-form-category">Category <span class="req">*</span></label>
+                        <select id="act-form-category" required>
+                            <option value="Lecture">Lecture</option>
+                            <option value="Lab Session">Lab Session</option>
+                            <option value="Seminar">Seminar</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Assessment">Assessment</option>
+                            <option value="Co-Curricular">Co-Curricular</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="act-form-date">Date <span class="req">*</span></label>
+                        <input type="date" id="act-form-date" required>
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="act-form-class">Class / Batch</label>
+                        <input type="text" id="act-form-class" placeholder="e.g. B.Tech CSE - 6A or All Classes">
+                    </div>
+                    <div class="form-group">
+                        <label for="act-form-instructor">Instructor / Faculty</label>
+                        <input type="text" id="act-form-instructor" placeholder="e.g. Prof. R. K. Malhotra">
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="act-form-duration">Duration</label>
+                        <input type="text" id="act-form-duration" placeholder="e.g. 1 Hr, 2 Hrs">
+                    </div>
+                    <div class="form-group">
+                        <label for="act-form-status">Session Status</label>
+                        <select id="act-form-status">
+                            <option value="Completed">Completed</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label for="edit-act-category">Category <span class="req">*</span></label>
-                    <select id="edit-act-category" required>
-                        <option value="Lecture">Lecture</option>
-                        <option value="Lab Session">Lab Session</option>
-                        <option value="Seminar">Seminar</option>
-                        <option value="Workshop">Workshop</option>
-                        <option value="Co-Curricular">Co-Curricular</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="edit-act-date">Date <span class="req">*</span></label>
-                    <input type="date" id="edit-act-date" required>
-                </div>
-                <div class="form-group">
-                    <label for="edit-act-description">Description <span class="req">*</span></label>
-                    <textarea id="edit-act-description" rows="3" required></textarea>
+                    <label for="act-form-description">Syllabus Topics / Description <span class="req">*</span></label>
+                    <textarea id="act-form-description" rows="3" placeholder="Topics covered, outcomes, or practical notes..." required></textarea>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-activity-modal')">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Update Activity</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('activity-form-modal')">Cancel</button>
+                    <button type="submit" id="act-form-submit" class="btn btn-primary">Save Activity</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="app-footer">
-        <p>Smart Curriculum Activity & Attendance App &bull; Subject: INT222 – Advanced Web Development</p>
-    </footer>
+    <!-- Add Faculty User Modal -->
+    <div id="add-user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Faculty / Admin Account</h3>
+                <button class="modal-close" onclick="closeModal('add-user-modal')">&times;</button>
+            </div>
+            <form id="add-user-form" class="app-form">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="new-user-username">Username <span class="req">*</span></label>
+                        <input type="text" id="new-user-username" placeholder="e.g. prof_sharma" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-user-role">Role</label>
+                        <select id="new-user-role">
+                            <option value="Faculty">Faculty</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="new-user-fullname">Full Name <span class="req">*</span></label>
+                    <input type="text" id="new-user-fullname" placeholder="e.g. Dr. Rajesh Sharma" required>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="new-user-designation">Designation</label>
+                        <input type="text" id="new-user-designation" placeholder="e.g. Assistant Professor">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-user-password">Initial Password <span class="req">*</span></label>
+                        <input type="password" id="new-user-password" minlength="6" placeholder="Min 6 characters" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-user-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Operational Data Confirmation Modal -->
+    <div id="reset-data-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reset Operational Data</h3>
+                <button class="modal-close" onclick="closeModal('reset-data-modal')">&times;</button>
+            </div>
+            <form id="reset-data-form" class="app-form">
+                <p class="modal-info-text" style="background: #fef2f2; color: #991b1b;">
+                    This will permanently delete ALL students, attendance logs, and curriculum activities. Institute settings and faculty accounts are preserved.
+                </p>
+                <div class="form-group">
+                    <label for="reset-confirm-input">Type <code>RESET</code> to confirm <span class="req">*</span></label>
+                    <input type="text" id="reset-confirm-input" placeholder="RESET" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('reset-data-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Confirm Permanent Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog Modal -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 id="confirm-modal-title">Confirm Action</h3>
+                <button class="modal-close" onclick="resolveConfirmModal(false)">&times;</button>
+            </div>
+            <p id="confirm-modal-message" style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.55;"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="resolveConfirmModal(false)">Cancel</button>
+                <button type="button" id="confirm-modal-ok" class="btn btn-danger" onclick="resolveConfirmModal(true)">Confirm</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Client-Side JavaScript -->
     <script src="js/app.js"></script>

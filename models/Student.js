@@ -22,6 +22,27 @@ const studentSchema = new mongoose.Schema({
         required: [true, 'Class or Section is required'],
         trim: true
     },
+    email: {
+        type: String,
+        trim: true,
+        lowercase: true,
+        default: ''
+    },
+    phone: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+    guardianPhone: {
+        type: String,
+        trim: true,
+        default: ''
+    },
+    status: {
+        type: String,
+        enum: ['Active', 'Inactive'],
+        default: 'Active'
+    },
     createdAt: {
         type: Date,
         default: Date.now
